@@ -14,7 +14,7 @@ YaFT (Yet another Feature Toggle) is a simple REST API service built in Go that 
 - **Web Framework**: Gin HTTP router for REST API endpoints
 - **Authentication**: Secret-based authentication for write operations
 - **Logging**: Structured logging with Logrus (JSON format)
-- **Containerization**: Docker multi-stage builds with distroless runtime
+- **Containerization**: Docker multi-stage builds with an Alpine runtime (`alpine:3.22`)
 
 ### Data Model
 ```go
