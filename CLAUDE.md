@@ -82,7 +82,7 @@ docker run --rm -v $(pwd):/app -w /app golang:1.27.4 go mod download
 docker run --rm -v $(pwd):/app -w /app golang:1.27.4 go build -buildvcs=false -o yaft main.go
 
 # Vet code for common issues
-docker run --rm -v $(pwd):/app -w /app golang:1.27.4 go vet ./...
+docker run --rm -v $(pwd):/app -w /app golang:1.27.4 go vet -tags=integration ./...
 ```
 
 ### Database Operations (Docker-based)
@@ -269,17 +269,17 @@ docker run --rm -v $(pwd):/app -w /app golang:1.27.4 go test -v -run ^$ -bench .
 ## CI/CD Integration
 
 ### GitHub Actions Workflow
-The build pipeline (`.github/workflows/build.yml`, reusable workflow from `tehw0lf/workflows`) builds and publishes the `yaft` image from the default target of `Dockerfile` and the `yaft-db` image from `db/Dockerfile`. Its `test and build` job runs `go vet ./...` and `go test -race -cover ./...` (inputs `tool: go`, `lint`, `test`) with the toolchain `go.mod` declares; the publish depends on that job, so a failing vet or test stops it. These tests run without the `integration` build tag, so the PostgreSQL suite is not part of them.
+The build pipeline (`.github/workflows/build.yml`, reusable workflow from `tehw0lf/workflows`) builds and publishes the `yaft` image from the default target of `Dockerfile` and the `yaft-db` image from `db/Dockerfile`. Its `test and build` job runs `go vet -tags=integration ./...` (which also vets `integration_test.go`) and `go test -race -cover ./...` (inputs `tool: go`, `lint`, `test`) with the toolchain `go.mod` declares; the publish depends on that job, so a failing vet or test stops it. The tests run without the `integration` build tag, so the PostgreSQL suite is not part of them.
 
 The PostgreSQL suite runs in `.github/workflows/integration-tests.yml` via `scripts/integration-tests.sh`. That script runs every test file, including the SQLite suite, with `go test -tags=integration` and without `-race`, `-cover` or `go vet`.
 
-The Dockerfile's `run-test-stage` (`go mod tidy && go vet ./... && go test -race -cover ./...`) is a local check: run it with `docker build --target run-test-stage .`. CI does not build that stage; the build pipeline runs the same vet and test commands directly.
+The Dockerfile's `run-test-stage` (`go mod tidy && go vet -tags=integration ./... && go test -race -cover ./...`) is a local check: run it with `docker build --target run-test-stage .`. CI does not build that stage; the build pipeline runs the same vet and test commands directly.
 
 ### Pre-commit Validation Commands (Docker-based)
 
 ```bash
 # Full validation pipeline
-docker run --rm -v $(pwd):/app -w /app golang:1.27.4 bash -c "go mod tidy && go vet ./... && go test -race -cover ./... && go build -buildvcs=false"
+docker run --rm -v $(pwd):/app -w /app golang:1.27.4 bash -c "go mod tidy && go vet -tags=integration ./... && go test -race -cover ./... && go build -buildvcs=false"
 
 # Quick validation (for faster feedback)
 docker run --rm -v $(pwd):/app -w /app golang:1.27.4 bash -c "go mod tidy && go test ./... && go build -buildvcs=false"
