@@ -22,4 +22,9 @@ jobs:
       security-events: write
       pull-requests: write
     with:
+      # `go vet` and the race/coverage tests run in the `test and build` job,
+      # before the publish. The PostgreSQL suite stays in integration-tests.yml.
+      tool: go
+      lint: vet ./...
+      test: test -race -cover ./...
       docker_meta: '[{"name": "yaft", "file": "Dockerfile"},{"name": "yaft-db", "file": "db/Dockerfile"}]'
