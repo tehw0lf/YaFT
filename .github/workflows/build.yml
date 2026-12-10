@@ -23,8 +23,10 @@ jobs:
       pull-requests: write
     with:
       # `go vet` and the race/coverage tests run in the `test and build` job,
-      # before the publish. The PostgreSQL suite stays in integration-tests.yml.
+      # before the publish. vet uses the `integration` tag so that it also covers
+      # the integration-tagged files; the PostgreSQL suite itself still runs in
+      # integration-tests.yml.
       tool: go
-      lint: vet ./...
+      lint: vet -tags=integration ./...
       test: test -race -cover ./...
       docker_meta: '[{"name": "yaft", "file": "Dockerfile"},{"name": "yaft-db", "file": "db/Dockerfile"}]'

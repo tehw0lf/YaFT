@@ -19,7 +19,7 @@ FROM build-stage AS run-test-stage
 COPY openapi.yaml VERSION ./
 RUN apk add --no-cache gcc musl-dev
 ENV CGO_ENABLED=1
-RUN go mod tidy && go vet ./... && go test -race -cover ./...
+RUN go mod tidy && go vet -tags=integration ./... && go test -race -cover ./...
 
 # Deploy the application binary into a lean Alpine image
 FROM alpine:3.22 AS build-release-stage
